@@ -142,6 +142,15 @@
     - gitlab_ce | gitlab-ctl reconfigure
     - gitlab_ce | systemctl restart gitlab-runsvdir.service
 
+# This is owned by root by default, which will cause LetsEncrypt to fail unless
+# we update the permissions to allow the gitlab web server to access it
+- name: Setting ownership of www directory
+  ansible.builtin.file:
+    path: /var/opt/gitlab/nginx/www
+    state: directory
+    owner: gitlab-www
+    recurse: true
+
 - name: flush handlers
   ansible.builtin.meta: flush_handlers
 
